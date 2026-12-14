@@ -21,7 +21,7 @@ spec:
     spec:
       containers:
         - name: web
-          image: your-dockerhub-username/student-management-system:latest   # <-- change this
+          image: darshannayaka1/student-management-system:latest   # <-- change this
           imagePullPolicy: Always
           ports:
             - containerPort: 5000
