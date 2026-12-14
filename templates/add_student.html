@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Add student{% endblock %}
+{% block heading %}Add student{% endblock %}
+{% block content %}
+{% if not departments %}
+<div class="alert alert-warning">Create a department first. <a href="{{ url_for('departments.list_departments') }}">Go to departments</a></div>
+{% else %}
+{% set submit_label = 'Save student' %}
+{% include "_student_form.html" %}
+{% endif %}
+{% endblock %}

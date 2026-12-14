@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Edit student{% endblock %}
+{% block heading %}Edit {{ student.full_name }}{% endblock %}
+{% block content %}
+{% set submit_label = 'Save changes' %}
+{% include "_student_form.html" %}
+{% endblock %}

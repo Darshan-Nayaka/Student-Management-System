@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block actions %}
+<a href="{{ url_for('students.add_student') }}" class="btn btn-primary"><i class="bi bi-person-plus"></i> Add student</a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3"><div class="stat-card"><i class="bi bi-people stat-icon c-teal"></i><div><div class="stat-value">{{ total }}</div><div class="stat-label">Total students</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card"><i class="bi bi-gender-male stat-icon c-blue"></i><div><div class="stat-value">{{ male }}</div><div class="stat-label">Male students</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card"><i class="bi bi-gender-female stat-icon c-amber"></i><div><div class="stat-value">{{ female }}</div><div class="stat-label">Female students</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card"><i class="bi bi-diagram-3 stat-icon c-slate"></i><div><div class="stat-value">{{ department_count }}</div><div class="stat-label">Departments</div></div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="panel h-100">
+      <h2 class="panel-title">Students by department</h2>
+      {% if total %}<div class="chart-box"><canvas id="deptChart"></canvas></div>
+      {% else %}<p class="text-muted mb-0">No students yet. Add the first student to see this chart.</p>{% endif %}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel h-100">
+      <h2 class="panel-title">Gender split</h2>
+      {% if total %}<div class="chart-box"><canvas id="genderChart"></canvas></div>
+      {% else %}<p class="text-muted mb-0">Gender data appears after you add students.</p>{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="panel-title mb-0">Recently registered</h2>
+    <a href="{{ url_for('students.list_students') }}" class="btn btn-sm btn-outline-secondary">View all</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Student</th><th>USN</th><th>Department</th><th>Semester</th><th>Admitted</th></tr></thead>
+      <tbody>
+      {% for s in recent %}
+        <tr>
+          <td><span class="avatar">{{ s.initials }}</span> {{ s.full_name }}</td>
+          <td>{{ s.usn }}</td>
+          <td>{{ s.department.name }}</td>
+          <td>{{ s.semester }}</td>
+          <td>{{ s.admission_date.strftime('%d %b %Y') }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-4">No students registered yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if total %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  new Chart(document.getElementById('deptChart'), {
+    type: 'bar',
+    data: { labels: {{ dept_labels|tojson }}, datasets: [{ label: 'Students', data: {{ dept_counts|tojson }}, backgroundColor: '#1f8a8a', borderRadius: 6 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+  new Chart(document.getElementById('genderChart'), {
+    type: 'doughnut',
+    data: { labels: ['Male', 'Female', 'Other'], datasets: [{ data: [{{ male }}, {{ female }}, {{ other }}], backgroundColor: ['#3a5a98', '#e9a23b', '#8895a7'], borderWidth: 0 }] },
+    options: { maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom' } } }
+  });
+</script>
+{% endif %}
+{% endblock %}

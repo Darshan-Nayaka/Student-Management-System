@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ department.name }}{% endblock %}
+{% block heading %}{{ department.name }} <span class="badge badge-soft fs-6 align-middle">{{ department.code }}</span>{% endblock %}
+{% block actions %}
+<a href="{{ url_for('departments.list_departments') }}" class="btn btn-light"><i class="bi bi-arrow-left"></i> All departments</a>
+{% endblock %}
+{% block content %}
+<div class="panel p-0">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>ID</th><th>Student</th><th>USN</th><th>Semester</th><th>Email</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+      {% for s in students %}
+        <tr>
+          <td class="text-muted">{{ s.student_id }}</td>
+          <td><span class="avatar">{{ s.initials }}</span> {{ s.full_name }}</td>
+          <td>{{ s.usn }}</td><td>{{ s.semester }}</td><td>{{ s.email }}</td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('students.edit_student', student_id=s.id) }}" title="Edit {{ s.full_name }}"><i class="bi bi-pencil"></i></a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-5">No students in this department yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

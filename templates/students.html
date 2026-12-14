@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block heading %}Students{% endblock %}
+{% block actions %}
+<a href="{{ url_for('students.add_student') }}" class="btn btn-primary"><i class="bi bi-person-plus"></i> Add student</a>
+{% endblock %}
+
+{% block content %}
+<form method="get" class="panel filter-bar mb-3">
+  <div class="row g-2 align-items-end">
+    <div class="col-12 col-md-4">
+      <label for="q" class="form-label">Search</label>
+      <input type="search" class="form-control" id="q" name="q" value="{{ q }}" placeholder="Name or USN">
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="department" class="form-label">Department</label>
+      <select class="form-select" id="department" name="department">
+        <option value="">All departments</option>
+        {% for d in departments %}<option value="{{ d.id }}" {{ 'selected' if selected_department == d.id }}>{{ d.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="semester" class="form-label">Semester</label>
+      <select class="form-select" id="semester" name="semester">
+        <option value="">All</option>
+        {% for n in range(1, 9) %}<option value="{{ n }}" {{ 'selected' if selected_semester == n }}>{{ n }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-md-3 d-flex gap-2">
+      <button class="btn btn-primary flex-fill" type="submit"><i class="bi bi-search"></i> Filter</button>
+      <a class="btn btn-light flex-fill" href="{{ url_for('students.list_students') }}">Clear</a>
+    </div>
+  </div>
+</form>
+
+<div class="panel p-0">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr><th>ID</th><th>Student</th><th>USN</th><th>Department</th><th>Sem</th><th>Gender</th><th>Phone</th><th class="text-end">Actions</th></tr>
+      </thead>
+      <tbody>
+      {% for s in students %}
+        <tr>
+          <td class="text-muted">{{ s.student_id }}</td>
+          <td><span class="avatar">{{ s.initials }}</span> <span class="fw-semibold">{{ s.full_name }}</span><div class="small text-muted ms-5 ps-1">{{ s.email }}</div></td>
+          <td>{{ s.usn }}</td>
+          <td><a href="{{ url_for('departments.department_students', department_id=s.department_id) }}" class="badge badge-soft text-decoration-none">{{ s.department.code }}</a></td>
+          <td>{{ s.semester }}</td>
+          <td>{{ s.gender }}</td>
+          <td>{{ s.phone }}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('students.edit_student', student_id=s.id) }}" title="Edit {{ s.full_name }}"><i class="bi bi-pencil"></i></a>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-delete-url="{{ url_for('students.delete_student', student_id=s.id) }}" data-delete-name="{{ s.full_name }}" title="Delete {{ s.full_name }}"><i class="bi bi-trash"></i></button>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-5">No students match these filters. Clear the filters or add a new student.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if pagination.pages > 1 %}
+  <nav class="p-3" aria-label="Student pages">
+    <ul class="pagination mb-0 justify-content-center flex-wrap">
+      {% for p in range(1, pagination.pages + 1) %}
+      <li class="page-item {{ 'active' if p == pagination.page }}">
+        <a class="page-link" href="{{ url_for('students.list_students', page=p, q=q, department=selected_department, semester=selected_semester) }}">{{ p }}</a>
+      </li>
+      {% endfor %}
+    </ul>
+  </nav>
+  {% endif %}
+</div>
+<p class="text-muted small mt-2">{{ pagination.total }} student{{ '' if pagination.total == 1 else 's' }} found.</p>
+{% endblock %}

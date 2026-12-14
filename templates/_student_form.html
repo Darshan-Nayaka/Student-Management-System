@@ -1,0 +1,58 @@
+<form method="post" class="panel" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label for="full_name" class="form-label">Full name</label>
+      <input type="text" class="form-control" id="full_name" name="full_name" value="{{ values.get('full_name', '') }}" maxlength="100" required>
+    </div>
+    <div class="col-md-6">
+      <label for="usn" class="form-label">USN</label>
+      <input type="text" class="form-control text-uppercase" id="usn" name="usn" value="{{ values.get('usn', '') }}" maxlength="20" required>
+    </div>
+    <div class="col-md-6">
+      <label for="email" class="form-label">Email</label>
+      <input type="email" class="form-control" id="email" name="email" value="{{ values.get('email', '') }}" required>
+    </div>
+    <div class="col-md-6">
+      <label for="phone" class="form-label">Phone number</label>
+      <input type="tel" class="form-control" id="phone" name="phone" value="{{ values.get('phone', '') }}" placeholder="10 digits" required>
+    </div>
+    <div class="col-md-4">
+      <label for="gender" class="form-label">Gender</label>
+      <select class="form-select" id="gender" name="gender" required>
+        <option value="">Select</option>
+        {% for g in genders %}<option value="{{ g }}" {{ 'selected' if values.get('gender') == g }}>{{ g }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label for="date_of_birth" class="form-label">Date of birth</label>
+      <input type="date" class="form-control" id="date_of_birth" name="date_of_birth" value="{{ values.get('date_of_birth', '') }}" max="{{ today }}" required>
+    </div>
+    <div class="col-md-4">
+      <label for="admission_date" class="form-label">Admission date</label>
+      <input type="date" class="form-control" id="admission_date" name="admission_date" value="{{ values.get('admission_date', '') }}" max="{{ today }}" required>
+    </div>
+    <div class="col-md-8">
+      <label for="department_id" class="form-label">Department</label>
+      <select class="form-select" id="department_id" name="department_id" required>
+        <option value="">Select</option>
+        {% for d in departments %}<option value="{{ d.id }}" {{ 'selected' if values.get('department_id')|string == d.id|string }}>{{ d.name }} ({{ d.code }})</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label for="semester" class="form-label">Semester</label>
+      <select class="form-select" id="semester" name="semester" required>
+        <option value="">Select</option>
+        {% for n in range(1, 9) %}<option value="{{ n }}" {{ 'selected' if values.get('semester')|string == n|string }}>{{ n }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-12">
+      <label for="address" class="form-label">Address</label>
+      <textarea class="form-control" id="address" name="address" rows="2" maxlength="255">{{ values.get('address', '') }}</textarea>
+    </div>
+  </div>
+  <div class="d-flex gap-2 mt-4">
+    <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+    <a href="{{ url_for('students.list_students') }}" class="btn btn-light">Cancel</a>
+  </div>
+</form>

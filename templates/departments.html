@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Departments{% endblock %}
+{% block heading %}Departments{% endblock %}
+{% block actions %}
+<button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#addDeptModal"><i class="bi bi-plus-lg"></i> Add department</button>
+{% endblock %}
+
+{% block content %}
+<div class="panel p-0">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Code</th><th>Name</th><th>Description</th><th>Students</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+      {% for d, count in rows %}
+        <tr>
+          <td><span class="badge badge-soft">{{ d.code }}</span></td>
+          <td class="fw-semibold">{{ d.name }}</td>
+          <td class="text-muted">{{ d.description }}</td>
+          <td>{{ count }}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-primary" href="{{ url_for('departments.department_students', department_id=d.id) }}" title="View students"><i class="bi bi-people"></i></a>
+            <button type="button" class="btn btn-sm btn-outline-secondary" title="Edit {{ d.name }}"
+              data-edit-url="{{ url_for('departments.edit_department', department_id=d.id) }}"
+              data-name="{{ d.name }}" data-code="{{ d.code }}" data-description="{{ d.description }}"><i class="bi bi-pencil"></i></button>
+            <button type="button" class="btn btn-sm btn-outline-danger" title="Delete {{ d.name }}"
+              data-delete-url="{{ url_for('departments.delete_department', department_id=d.id) }}" data-delete-name="{{ d.name }}"><i class="bi bi-trash"></i></button>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-5">No departments yet. Add one to start registering students.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% macro dept_fields(prefix) %}
+  <div class="mb-3"><label class="form-label" for="{{ prefix }}Name">Name</label>
+    <input class="form-control" id="{{ prefix }}Name" name="name" maxlength="100" required></div>
+  <div class="mb-3"><label class="form-label" for="{{ prefix }}Code">Code</label>
+    <input class="form-control text-uppercase" id="{{ prefix }}Code" name="code" maxlength="10" required></div>
+  <div class="mb-0"><label class="form-label" for="{{ prefix }}Desc">Description</label>
+    <input class="form-control" id="{{ prefix }}Desc" name="description" maxlength="255"></div>
+{% endmacro %}
+
+<div class="modal fade" id="addDeptModal" tabindex="-1" aria-labelledby="addDeptLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form method="post" action="{{ url_for('departments.add_department') }}" class="modal-content">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="modal-header"><h2 class="modal-title fs-5" id="addDeptLabel">Add department</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">{{ dept_fields('add') }}</div>
+      <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save department</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal fade" id="editDeptModal" tabindex="-1" aria-labelledby="editDeptLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form method="post" id="editDeptForm" class="modal-content">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="modal-header"><h2 class="modal-title fs-5" id="editDeptLabel">Edit department</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">{{ dept_fields('edit') }}</div>
+      <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save changes</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

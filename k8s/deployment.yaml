@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: student-management-system
+  labels:
+    app: student-management-system
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: student-management-system
+  template:
+    metadata:
+      labels:
+        app: student-management-system
+    spec:
+      containers:
+        - name: web
+          image: your-dockerhub-username/student-management-system:latest   # <-- change this
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 5000
+          env:
+            - name: SECRET_KEY
+              valueFrom: {secretKeyRef: {name: sms-secret, key: SECRET_KEY}}
+            - name: DATABASE_URL
+              valueFrom: {secretKeyRef: {name: sms-secret, key: DATABASE_URL}}
+            - name: ADMIN_PASSWORD
+              valueFrom: {secretKeyRef: {name: sms-secret, key: ADMIN_PASSWORD}}
+            - name: SEED_DEMO_DATA
+              value: "true"
+          readinessProbe:
+            httpGet: {path: /health, port: 5000}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: 5000}
+            initialDelaySeconds: 60
+            periodSeconds: 20
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
