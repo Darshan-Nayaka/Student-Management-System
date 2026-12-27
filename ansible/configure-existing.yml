@@ -1,0 +1,47 @@
+---
+# Use this when Docker, Jenkins and kubectl are ALREADY installed.
+- name: Configure existing Jenkins server for the CI/CD pipeline
+  hosts: jenkins_server
+  become: true
+  tasks:
+    - name: Check that required tools are installed
+      ansible.builtin.command: "{{ item }}"
+      loop:
+        - docker --version
+        - kubectl version --client
+        - git --version
+      changed_when: false
+
+    - name: Install Python venv and pip (needed by the Jenkins test stage)
+      ansible.builtin.apt:
+        name: [python3, python3-venv, python3-pip, git]
+        state: present
+        update_cache: true
+
+    - name: Allow jenkins user to use Docker
+      ansible.builtin.user:
+        name: jenkins
+        groups: docker
+        append: true
+      notify: Restart Jenkins
+
+    - name: Create kubeconfig folder for jenkins
+      ansible.builtin.file:
+        path: /var/lib/jenkins/.kube
+        state: directory
+        owner: jenkins
+        group: jenkins
+        mode: "0700"
+
+    - name: Make sure Docker and Jenkins are running and start on boot
+      ansible.builtin.service:
+        name: "{{ item }}"
+        state: started
+        enabled: true
+      loop: [docker, jenkins]
+
+  handlers:
+    - name: Restart Jenkins
+      ansible.builtin.service:
+        name: jenkins
+        state: restarted
