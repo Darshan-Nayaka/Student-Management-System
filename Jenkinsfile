@@ -9,7 +9,7 @@ pipeline {
     }
 
     triggers {
-        githubPush()   // build automatically when GitHub sends a push webhook
+        pollSCM('* * * * *')   // build automatically when GitHub sends a push webhook
     }
 
     options {
